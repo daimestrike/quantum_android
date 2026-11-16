@@ -1,0 +1,16 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.kotlin/
+*.keystore
+*.jks
+keystore.properties
+
+# Собранные APK/AAB — бинарники, лежат локально
+release/
+# Телефон и код для проверяющих магазинов — секрет
+store-assets/review-access.txt

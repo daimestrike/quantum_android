@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Буква «К» логотипа клуба — значок системной заставки (Android 12+) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M36.19,33.06 L43.69,33.06 L43.69,75.06 L36.19,75.06 Z M63.38,33.06 L71.50,33.06 L57.25,53.38 L72.00,75.06 L63.50,75.06 L49.25,53.38 Z" />
+</vector>
