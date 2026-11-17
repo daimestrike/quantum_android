@@ -62,17 +62,17 @@ fun GuestGate(title: String, text: String, icon: ImageVector, onBack: (() -> Uni
             Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp).padding(bottom = bottom + 24.dp),
             verticalArrangement = Arrangement.Bottom,
         ) {
-            Box(Modifier.size(64.dp).clip(RoundedCornerShape(20.dp)).background(Brand.Orange.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+            Box(Modifier.reveal(0).breathing().size(64.dp).clip(RoundedCornerShape(20.dp)).background(Brand.Orange.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = Brand.Orange, modifier = Modifier.size(32.dp))
             }
             Spacer(Modifier.height(20.dp))
-            LargeTitle(title, accent = true)
+            LargeTitle(title, accent = true, modifier = Modifier.reveal(1))
             Spacer(Modifier.height(10.dp))
-            Text(text, style = MaterialTheme.typography.bodyLarge, color = Brand.Text2)
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = Brand.Text2, modifier = Modifier.reveal(2))
             Spacer(Modifier.height(28.dp))
-            PillButton("Войти", auth.askLogin, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Rounded.Login)
+            PillButton("Войти", auth.askLogin, Modifier.fillMaxWidth().reveal(3), icon = Icons.AutoMirrored.Rounded.Login)
             Spacer(Modifier.height(10.dp))
-            PillButton("Хочу в клуб", { auth.askJoin("") }, Modifier.fillMaxWidth(), style = PillStyle.Glass)
+            PillButton("Хочу в клуб", { auth.askJoin("") }, Modifier.fillMaxWidth().reveal(4), style = PillStyle.Glass)
             Spacer(Modifier.height(12.dp))
             Text(
                 "Вход — по номеру телефона, который вы давали клубу. Ещё не в клубе — оставьте заявку, менеджер позвонит.",

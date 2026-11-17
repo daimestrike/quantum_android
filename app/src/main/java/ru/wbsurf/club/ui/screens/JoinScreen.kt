@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import ru.wbsurf.club.AppContainer
+import ru.wbsurf.club.ui.popIn
 import ru.wbsurf.club.data.ApiException
 import ru.wbsurf.club.data.JoinBody
 import ru.wbsurf.club.data.apiCall
@@ -105,7 +106,7 @@ fun JoinScreen(container: AppContainer, initialPhone: String, onClose: () -> Uni
             val sent = done
             if (sent != null) {
                 Box(Modifier.size(64.dp).clip(RoundedCornerShape(20.dp)).background(Brand.Green.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.CheckCircle, null, tint = Brand.Green, modifier = Modifier.size(34.dp))
+                    Icon(Icons.Rounded.CheckCircle, null, tint = Brand.Green, modifier = Modifier.size(34.dp).popIn(250))
                 }
                 Spacer(Modifier.height(20.dp))
                 LargeTitle("Заявка принята", accent = true)

@@ -520,7 +520,7 @@ fun Page(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 60.dp, bottom = bottom + 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item(key = "__title") { LargeTitle(title, accent = accent, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)) }
+                item(key = "__title") { LargeTitle(title, accent = accent, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp).reveal()) }
                 content()
             }
         }
@@ -550,15 +550,15 @@ fun <T> LazyListScope.loaded(loader: Loader<T>, body: LazyListScope.(T) -> Unit)
     when (val s = loader.state) {
         is Load.Loading -> item(key = "__loading") { LoadingBlock() }
         is Load.Failed -> item(key = "__error") { ErrorState(s.message, loader.reload) }
-        is Load.Ready -> body(s.data)
+        // Готово — пункты выходят каскадом
+        is Load.Ready -> cascade { body(s.data) }
     }
 }
 
 @Composable
 fun LoadingBlock(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().padding(vertical = 96.dp), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(Modifier.size(30.dp), color = Brand.Orange, strokeWidth = 2.5.dp)
-    }
+    // Заготовки карточек с бликом вместо крутилки
+    SkeletonCards(modifier.padding(vertical = 8.dp))
 }
 
 @Composable
@@ -573,7 +573,7 @@ fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifi
 @Composable
 fun EmptyState(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(vertical = 72.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        icon?.let { IconTile(it, size = 64.dp); Spacer(Modifier.height(16.dp)) }
+        icon?.let { Box(Modifier.popIn()) { IconTile(it, size = 64.dp) }; Spacer(Modifier.height(16.dp)) }
         Text(text, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge, color = Brand.Text2)
     }
 }

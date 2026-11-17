@@ -1,5 +1,6 @@
 package ru.wbsurf.club.ui.screens
 
+import ru.wbsurf.club.ui.zoomSource
 import ru.wbsurf.club.ui.GlassScene
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -309,12 +310,12 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item { LargeTitle("Профиль", Modifier.padding(start = 4.dp)) }
-            item { BusinessCard(data.card, onClick = onMyCard) }
+            item { BusinessCard(data.card, Modifier.zoomSource("mycard"), onClick = onMyCard) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     QuickAction("Мой QR", Icons.Rounded.QrCode2, onMyCard, Modifier.weight(1f))
                     QuickAction("Сканировать", Icons.Rounded.QrCodeScanner, scan, Modifier.weight(1f))
-                    QuickAction("Изменить", Icons.Rounded.Edit, onEdit, Modifier.weight(1f))
+                    QuickAction("Изменить", Icons.Rounded.Edit, onEdit, Modifier.weight(1f).zoomSource("profile/edit", RoundedCornerShape(20.dp)))
                 }
             }
             val c = data.card

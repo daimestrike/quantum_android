@@ -6,6 +6,8 @@ import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,7 +57,7 @@ fun <T> rememberLoad(key: Any? = Unit, block: suspend () -> T): Loader<T> {
 @Composable
 fun <T> LoadContent(loader: Loader<T>, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
     when (val s = loader.state) {
-        is Load.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingBlock() }
+        is Load.Loading -> Box(modifier.fillMaxSize().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) { LoadingBlock() }
         is Load.Failed -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ErrorState(s.message, onRetry = loader.reload) }
         is Load.Ready -> content(s.data)
     }

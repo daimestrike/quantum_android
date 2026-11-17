@@ -1,5 +1,6 @@
 package ru.wbsurf.club.ui.screens
 
+import ru.wbsurf.club.ui.zoomSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +65,7 @@ fun EventsScreen(container: AppContainer, onOpen: (String) -> Unit) {
         loaded(loader) { data ->
             if (filter == "all") {
                 if (data.events.isEmpty()) item { EmptyState("Пока ничего не запланировано — следите за обновлениями.", Icons.Rounded.EventBusy) }
-                else items(data.events, key = { it.id }) { EventCard(it) { onOpen(it.id) } }
+                else items(data.events, key = { it.id }) { EventCard(it, Modifier.zoomSource("event/${it.id}")) { onOpen(it.id) } }
             } else {
                 val days = eventsByDay(data.events)
                 val selected = picked?.let { LocalDate.ofEpochDay(it) } ?: defaultDay(days)
@@ -82,7 +83,7 @@ fun EventsScreen(container: AppContainer, onOpen: (String) -> Unit) {
                 if (list.isEmpty()) item(key = "empty-day") {
                     EmptyDay(days.keys.filter { it.isAfter(selected) }.minOrNull()) { select(it) }
                 }
-                else items(list, key = { "day-" + it.id }) { AgendaRow(it) { onOpen(it.id) } }
+                else items(list, key = { "day-" + it.id }) { Box(Modifier.zoomSource("event/${it.id}")) { AgendaRow(it) { onOpen(it.id) } } }
             }
         }
     }

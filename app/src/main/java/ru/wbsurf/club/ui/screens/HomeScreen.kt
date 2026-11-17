@@ -1,5 +1,8 @@
 package ru.wbsurf.club.ui.screens
 
+import ru.wbsurf.club.ui.sectionRoute
+import ru.wbsurf.club.ui.zoomTo
+import ru.wbsurf.club.ui.zoomSource
 import ru.wbsurf.club.ui.theme.scaled
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -86,6 +89,8 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import ru.wbsurf.club.AppContainer
+import androidx.compose.ui.draw.shadow
+import ru.wbsurf.club.ui.cascade
 import ru.wbsurf.club.data.AppConfig
 import ru.wbsurf.club.data.EventSummary
 import ru.wbsurf.club.data.Profile
@@ -159,11 +164,17 @@ fun HomeScreen(container: AppContainer, nav: NavHostController) {
                 listOf(Section("groups", "Моя группа"), Section("search", "Найти резидента"), Section("contacts", "Знакомства"),
                     Section("feed", "Новости клуба"), Section("surveys", "Опросы"))
             LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = bottom + 24.dp)) {
-                item { Hero(data, onProfile = { nav.switchTab("profile") }, onLogin = auth.askLogin, onJoin = { auth.askJoin("") }) }
+                item {
+                    Hero(
+                        data, onProfile = { nav.switchTab("profile") }, onLogin = auth.askLogin, onJoin = { auth.askJoin("") },
+                        scrolled = { if (list.firstVisibleItemIndex == 0) list.firstVisibleItemScrollOffset else 0 },
+                    )
+                }
 
+                cascade {
                 data.survey?.let { sv ->
                     item {
-                        Panel(Modifier.padding(horizontal = 16.dp), onClick = { nav.navigate("survey/${sv.id}") }, brush = Brand.glow) {
+                        Panel(Modifier.padding(horizontal = 16.dp).zoomSource("survey/${sv.id}"), onClick = { nav.zoomTo("survey/${sv.id}") }, brush = Brand.glow) {
                             Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Rounded.Ballot, null, tint = Color.White, modifier = Modifier.size(30.dp))
                                 Spacer(Modifier.width(14.dp))
@@ -182,7 +193,7 @@ fun HomeScreen(container: AppContainer, nav: NavHostController) {
                     item {
                         SectionTitle("Ближайшее", Modifier.padding(horizontal = 20.dp), action = "Все", onAction = { nav.switchTab("events") })
                         Spacer(Modifier.height(12.dp))
-                        EventCard(e, Modifier.padding(horizontal = 16.dp)) { nav.navigate("event/${e.id}") }
+                        EventCard(e, Modifier.padding(horizontal = 16.dp).zoomSource("event/${e.id}")) { nav.zoomTo("event/${e.id}") }
                         Spacer(Modifier.height(28.dp))
                     }
                 }
@@ -190,7 +201,8 @@ fun HomeScreen(container: AppContainer, nav: NavHostController) {
                 item {
                     SectionTitle("Клуб", Modifier.padding(horizontal = 20.dp))
                     Spacer(Modifier.height(12.dp))
-                    ClubBlocks(sections, locked = { !auth.loggedIn && needsLogin(it) }, onOpen = { nav.openSection(it) })
+                    ClubBlocks(sections, locked = { !auth.loggedIn && needsLogin(it) }, onOpen = { nav.openSection(it, zoom = true) })
+                }
                 }
             }
             // Пока под часами фото — значки светлые; дальше — светлая полоса
@@ -206,7 +218,7 @@ private val heroPhotos = listOf(R.drawable.hero_1, R.drawable.hero_2, R.drawable
 
 /** Первый экран: фото клуба сменяют друг друга с медленным приближением, текст поверх */
 @Composable
-private fun Hero(data: HomeData, onProfile: () -> Unit, onLogin: () -> Unit, onJoin: () -> Unit) {
+private fun Hero(data: HomeData, onProfile: () -> Unit, onLogin: () -> Unit, onJoin: () -> Unit, scrolled: () -> Int) {
     val profile = data.profile
     // Карусель листается пальцем; сама перелистывает, пока её не трогают.
     // Страниц «бесконечно много» — с последнего кадра листается на первый
@@ -223,6 +235,8 @@ private fun Hero(data: HomeData, onProfile: () -> Unit, onLogin: () -> Unit, onJ
     val scope = rememberCoroutineScope()
 
     Box(Modifier.fillMaxWidth().height((if (profile == null) 600.dp else 500.dp).scaled()).clipToBounds().background(Brand.Ink)) {
+        // При прокрутке фото почти стоит на месте: светлый лист снизу наезжает на него
+        Box(Modifier.fillMaxSize().graphicsLayer { translationY = scrolled() * 0.72f }) {
         // Фото — подложка: кнопки поверх него из жидкого стекла и преломляют кадр
         val photo = rememberLayerBackdrop()
         Box(Modifier.fillMaxSize().layerBackdrop(photo)) {
@@ -297,8 +311,13 @@ private fun Hero(data: HomeData, onProfile: () -> Unit, onLogin: () -> Unit, onJ
         }
         }
 
+        }
+        // Уезжающее фото темнеет
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = (scrolled() / size.height).coerceIn(0f, 1f) * 0.6f }.background(Color.Black))
+
         // Светлый лист наезжает на фото скруглённым краем
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(28.dp).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Brand.Bg))
+        val sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(28.dp).shadow(18.dp, sheet, ambientColor = Color.Black, spotColor = Color.Black).clip(sheet).background(Brand.Bg))
     }
 }
 
@@ -345,6 +364,7 @@ private fun ClubBlocks(sections: List<Section>, locked: (String) -> Boolean, onO
                 row.forEach { k ->
                     val b = blocks.getValue(k)
                     val m = Modifier.weight(1f).height((if (row.size == 1) 176.dp else 204.dp).scaled())
+                        .let { base -> sectionRoute(k)?.let { base.zoomSource(it) } ?: base }
                     if (b.photo != null) PhotoBlock(b, iconOf(k), locked(k), m) { onOpen(k) }
                     else BrandBlock(b, iconOf(k), locked(k), m) { onOpen(k) }
                 }

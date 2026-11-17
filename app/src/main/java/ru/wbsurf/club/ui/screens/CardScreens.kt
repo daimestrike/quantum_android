@@ -1,5 +1,6 @@
 package ru.wbsurf.club.ui.screens
 
+import ru.wbsurf.club.ui.zoomSource
 import ru.wbsurf.club.ui.liquidGlass
 import ru.wbsurf.club.ui.GlassTint
 import androidx.compose.material.icons.rounded.Close
@@ -362,7 +363,7 @@ fun ContactsScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String)
                 EmptyState("Покажите свой QR на встрече клуба или отсканируйте чужой — визитки появятся здесь. Пары Квантум Кофе добавятся сами.", Icons.Rounded.People)
             }
             items(data.contacts, key = { it.userId }) { c ->
-                Panel(onClick = { onOpen(c.code) }) {
+                Panel(Modifier.zoomSource("card/${c.code}"), onClick = { onOpen(c.code) }) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.clip(CircleShape).background(tierBrush(c.tier))) { Avatar(c, 52) }
                         Spacer(Modifier.width(14.dp))

@@ -1,5 +1,6 @@
 package ru.wbsurf.club.ui.screens
 
+import ru.wbsurf.club.ui.zoomSource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import ru.wbsurf.club.AppContainer
+import ru.wbsurf.club.ui.popIn
 import ru.wbsurf.club.data.SurveyAnswer
 import ru.wbsurf.club.data.SurveyAnswersBody
 import ru.wbsurf.club.data.SurveyDetail
@@ -77,7 +79,7 @@ fun SurveysScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) 
             }
             items(data.surveys, key = { it.id }) { s ->
                 val done = s.state == "completed"
-                Panel(onClick = { onOpen(s.id) }) {
+                Panel(Modifier.zoomSource("survey/${s.id}"), onClick = { onOpen(s.id) }) {
                     Column(Modifier.padding(18.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val (label, color) = when (s.state) {
@@ -280,7 +282,7 @@ private fun Option(label: String, on: Boolean, multi: Boolean, onClick: () -> Un
 private fun Done(text: String, onBack: () -> Unit) {
     Panel {
         Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Rounded.CheckCircle, null, tint = Brand.Green, modifier = Modifier.size(56.dp))
+            Icon(Icons.Rounded.CheckCircle, null, tint = Brand.Green, modifier = Modifier.size(56.dp).popIn(250))
             Spacer(Modifier.height(14.dp))
             Text(text, style = MaterialTheme.typography.bodyLarge, color = Brand.Text, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(20.dp))

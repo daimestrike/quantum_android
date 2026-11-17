@@ -65,6 +65,10 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import ru.wbsurf.club.AppContainer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.shadow
+import ru.wbsurf.club.ui.reveal
 import ru.wbsurf.club.data.EventDetail
 import ru.wbsurf.club.data.absoluteUrl
 import ru.wbsurf.club.data.apiCall
@@ -157,21 +161,27 @@ fun EventScreen(container: AppContainer, id: String, onBack: () -> Unit, onChat:
         LoadContent(loader) { e ->
             Column(Modifier.fillMaxSize().layerBackdrop(page).verticalScroll(scroll)) {
                 // Обложка во всю ширину, заголовок поверх — как первый экран сайта
-                Box(Modifier.fillMaxWidth().aspectRatio(0.88f)) {
+                Box(Modifier.fillMaxWidth().aspectRatio(0.88f).clipToBounds()) {
+                // Обложка отстаёт при прокрутке — описание наезжает на неё листом
+                Box(Modifier.fillMaxSize().graphicsLayer { translationY = scroll.value * 0.55f }) {
                     val img = absoluteUrl(e.imageUrl)
                     if (img != null) AsyncImage(img, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     else ru.wbsurf.club.ui.NoCover(Modifier.fillMaxSize())
                     Box(Modifier.fillMaxSize().background(Brand.scrim))
-                    Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 20.dp, vertical = 8.dp)) {
+                    // Снизу запас под скруглённый край листа
+                    Column(Modifier.align(Alignment.BottomStart).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 36.dp)) {
                         if (e.category.isNotBlank()) Text(e.category.uppercase(), style = MaterialTheme.typography.labelSmall, color = Brand.OrangeInk)
                         Spacer(Modifier.height(4.dp))
                         LargeTitle(e.title, style = MaterialTheme.typography.displayMedium)
                     }
                 }
+                    val sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(28.dp).shadow(14.dp, sheet).clip(sheet).background(Brand.Bg))
+                }
 
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    StatusLine(e)
-                    InsetGroup(rows = buildList<@Composable () -> Unit> {
+                    Box(Modifier.reveal(0)) { StatusLine(e) }
+                    InsetGroup(modifier = Modifier.reveal(1), rows = buildList<@Composable () -> Unit> {
                         add { GroupRow(formatDayMonth(e.date), Icons.Rounded.CalendarMonth, subtitle = "Дата") }
                         add { GroupRow(formatWeekdayTime(e.date).replaceFirstChar { it.uppercase() }, Icons.Rounded.Schedule, subtitle = "Начало") }
                         e.location?.let { add { GroupRow(it, Icons.Rounded.Place, subtitle = "Место") } }
